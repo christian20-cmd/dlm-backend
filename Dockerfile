@@ -1,11 +1,15 @@
 # Dockerfile pour DLM Backend
-# Inclut ffmpeg pour fusionner audio+vidéo (nécessaire pour YouTube HD, etc.)
+# Python + ffmpeg + Node.js (pour yt-dlp JS challenge solver)
 
 FROM python:3.11-slim
 
-# Installer ffmpeg (requis par yt-dlp pour les formats séparés audio/vidéo)
+# Installer ffmpeg + Node.js (nécessaire pour yt-dlp YouTube JS challenges)
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends ffmpeg curl && \
+    apt-get install -y --no-install-recommends \
+        ffmpeg \
+        curl \
+        nodejs \
+        npm && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -14,10 +18,13 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Mettre à jour yt-dlp à la dernière version (important !)
+RUN pip install --no-cache-dir --upgrade yt-dlp
+
 # Copier le code
 COPY . .
 
-# Port exposé par Render.com (variable d'environnement $PORT)
+# Port exposé par Render.com
 EXPOSE 8000
 
 # Démarrer le serveur
