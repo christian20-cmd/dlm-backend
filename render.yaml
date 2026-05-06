@@ -1,0 +1,12 @@
+# render.yaml — Configuration de déploiement Render.com
+
+services:
+  - type: web
+    name: dlm-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free          # Tier gratuit (dort après 15min d'inactivité)
+    healthCheckPath: /ping
+    envVars:
+      - key: PORT
+        value: "8000"
